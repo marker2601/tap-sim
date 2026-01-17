@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tap Simulator (Upgrades + Rebirth)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a33;
+      --card2: #0f1730;
+      --text: #e9ecf7;
+      --muted: #aab1d6;
+      --accent: #7c5cff;
+      --good: #39d98a;
+      --bad: #ff5c7a;
+      --warn: #ffd166;
+      --shadow: rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 700px at 20% 0%, #18224a 0%, var(--bg) 55%, #070a14 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+    .app {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .app { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: 0 16px 50px var(--shadow);
+      overflow: hidden;
+    }
+    .panel header {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      display:flex; align-items:center; justify-content:space-between;
+      background: rgba(0,0,0,.12);
+    }
+    .title { font-weight: 800; letter-spacing: .2px; }
+    .pill {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(124,92,255,.18);
+      border: 1px solid rgba(124,92,255,.35);
+      color: var(--text);
+      user-select: none;
+    }
+    .content { padding: 16px 18px; }
+
+    .stats {
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 14px;
+      padding: 12px 12px;
+    }
+    .stat .k { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .stat .v { font-weight: 800; font-size: 18px; }
+    .bigTap {
+      display:grid;
+      place-items:center;
+      height: 300px;
+      border-radius: 18px;
+      border: 1px dashed rgba(255,255,255,.20);
+      background: linear-gradient(180deg, rgba(124,92,255,.10), rgba(0,0,0,.10));
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+    .tapBtn {
+      width: min(360px, 90%);
+      height: 110px;
+      font-size: 22px;
+      font-weight: 900;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: linear-gradient(180deg, rgba(124,92,255,.95), rgba(124,92,255,.55));
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 18px 40px rgba(124,92,255,.25);
+      transition: transform .06s ease, filter .12s ease;
+    }
+    .tapBtn:active { transform: scale(.98); filter: brightness(.95); }
+    .floatText {
+      position:absolute;
+      font-weight: 900;
+      color: rgba(255,255,255,.95);
+      text-shadow: 0 10px 30px rgba(0,0,0,.35);
+      pointer-events:none;
+      animation: rise .9s ease forwards;
+    }
+    @keyframes rise {
+      from { transform: translateY(16px); opacity: 0; }
+      20% { opacity: 1; }
+      to { transform: translateY(-70px); opacity: 0; }
+    }
+
+    .store { display:grid; gap: 10px; }
+    .item {
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 14px;
+      padding: 12px;
+      display:grid;
+      gap: 8px;
+    }
+    .itemTop { display:flex; justify-content:space-between; gap: 12px; align-items:baseline; }
+    .itemName { font-weight: 900; }
+    .itemDesc { color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .row { display:flex; gap: 10px; flex-wrap: wrap; align-items:center; justify-content:space-between; }
+    .btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform .06s ease, filter .12s ease;
+      min-width: 145px;
+      text-align:center;
+    }
+    .btn:active { transform: scale(.99); filter: brightness(.95); }
+    .btnPrimary {
+      background: linear-gradient(180deg, rgba(57,217,138,.95), rgba(57,217,138,.55));
+      border-color: rgba(57,217,138,.45);
+      color: #04160d;
+    }
+    .btnDanger {
+      background: linear-gradient(180deg, rgba(255,92,122,.95), rgba(255,92,122,.55));
+      border-color: rgba(255,92,122,.45);
+      color: #2a0008;
+    }
+    .btnWarn {
+      background: linear-gradient(180deg, rgba(255,209,102,.95), rgba(255,209,102,.55));
+      border-color: rgba(255,209,102,.45);
+      color: #2a1c00;
+    }
+    .tiny { font-size: 12px; color: var(--muted); }
+    .footerRow {
+      display:flex; justify-content:space-between; align-items:center; gap: 12px; margin-top: 12px;
+      color: var(--muted); font-size: 12px;
+    }
+    code.kbd {
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel">
+      <header>
+        <div class="title">Tap Simulator</div>
+        <div class="pill" id="savePill">Saved ✓</div>
+      </header>
+      <div class="content">
+        <div class="stats">
+          <div class="stat">
+            <div class="k">Coins</div>
+            <div class="v" id="coins">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Multiplier (Rebirth)</div>
+            <div class="v" id="mult">x1.00</div>
+          </div>
+          <div class="stat">
+            <div class="k">Coins / Tap</div>
+            <div class="v" id="cpt">1</div>
+          </div>
+          <div class="stat">
+            <div class="k">Coins / Sec (Auto)</div>
+            <div class="v" id="cps">0</div>
+          </div>
+        </div>
+
+        <div class="bigTap" id="tapZone">
+          <button class="tapBtn" id="tapBtn">TAP</button>
+        </div>
+
+        <div class="footerRow">
+          <div>Tip: tap anywhere inside the box or press <code class="kbd">Space</code>.</div>
+          <button class="btn" id="resetBtn" title="Resets to defaults (no rebirth bonus)">Hard Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <header>
+        <div class="title">Upgrades</div>
+        <div class="pill">Rebirths: <span id="rebirths">0</span></div>
+      </header>
+      <div class="content">
+        <div class="store">
+          <div class="item">
+            <div class="itemTop">
+              <div class="itemName">Tap Power</div>
+              <div class="tiny">Level: <span id="tapLevel">1</span></div>
+            </div>
+            <div class="itemDesc">Increases coins gained per tap. Core upgrade for faster growth.</div>
+            <div class="row">
+              <button class="btn btnPrimary" id="buyTap">Buy (+1)</button>
+              <div class="tiny">Cost: <b id="tapCost">25</b></div>
+            </div>
+          </div>
+
+          <div class="item">
+            <div class="itemTop">
+              <div class="itemName">Auto Tap</div>
+              <div class="tiny">Rate: <span id="autoRate">0</span>/sec</div>
+            </div>
+            <div class="itemDesc">Earns coins every second automatically. Great for idle progress.</div>
+            <div class="row">
+              <button class="btn btnPrimary" id="buyAuto">Buy (+1/sec)</button>
+              <div class="tiny">Cost: <b id="autoCost">200</b></div>
+            </div>
+          </div>
+
+          <div class="item">
+            <div class="itemTop">
+              <div class="itemName">Rebirth</div>
+              <div class="tiny">Permanent bonus</div>
+            </div>
+            <div class="itemDesc">
+              Resets coins and upgrades, but increases your multiplier permanently.
+              More rebirths = faster future runs.
+            </div>
+            <div class="row">
+              <button class="btn btnWarn" id="rebirthBtn">Rebirth</button>
+              <div class="tiny">Need: <b id="rebirthCost">5000</b> coins</div>
+            </div>
+            <div class="tiny">Each rebirth adds <b>+25%</b> multiplier.</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+<script>
+(() => {
+  const LS_KEY = "tapSim_v1";
+
+  // ---------- State ----------
+  const defaults = () => ({
+    coins: 0,
+    tapPower: 1,
+    tapCost: 25,
+    autoRate: 0,      // taps per second
+    autoCost: 200,
+    rebirths: 0,
+    rebirthCost: 5000,
+    // for simple anti-exploit + offline-ish continuity
+    lastSavedAt: Date.now()
+  });
+
+  let S = load() ?? defaults();
+
+  // ---------- Helpers ----------
+  const fmt = (n) => {
+    if (!Number.isFinite(n)) return "0";
+    if (n < 1000) return String(Math.floor(n));
+    const units = ["K","M","B","T","Qa","Qi"];
+    let u = -1, x = n;
+    while (x >= 1000 && u < units.length - 1) { x /= 1000; u++; }
+    return `${x.toFixed(x >= 10 ? 1 : 2)}${units[u]}`;
+  };
+
+  const mult = () => 1 + (S.rebirths * 0.25); // +25% per rebirth
+  const coinsPerTap = () => S.tapPower * mult();
+  const coinsPerSec = () => S.autoRate * S.tapPower * mult();
+
+  function canAfford(cost) { return S.coins >= cost; }
+  function spend(cost) { S.coins -= cost; if (S.coins < 0) S.coins = 0; }
+
+  // ---------- UI ----------
+  const $ = (id) => document.getElementById(id);
+
+  const elCoins = $("coins");
+  const elMult = $("mult");
+  const elCpt = $("cpt");
+  const elCps = $("cps");
+  const elTapLevel = $("tapLevel");
+  const elTapCost = $("tapCost");
+  const elAutoRate = $("autoRate");
+  const elAutoCost = $("autoCost");
+  const elRebirths = $("rebirths");
+  const elRebirthCost = $("rebirthCost");
+  const savePill = $("savePill");
+
+  const tapZone = $("tapZone");
+  const tapBtn = $("tapBtn");
+  const buyTapBtn = $("buyTap");
+  const buyAutoBtn = $("buyAuto");
+  const rebirthBtn = $("rebirthBtn");
+  const resetBtn = $("resetBtn");
+
+  function refresh() {
+    elCoins.textContent = fmt(S.coins);
+    elMult.textContent = `x${mult().toFixed(2)}`;
+    elCpt.textContent = fmt(coinsPerTap());
+    elCps.textContent = fmt(coinsPerSec());
+
+    elTapLevel.textContent = S.tapPower;
+    elTapCost.textContent = fmt(S.tapCost);
+
+    elAutoRate.textContent = S.autoRate;
+    elAutoCost.textContent = fmt(S.autoCost);
+
+    elRebirths.textContent = S.rebirths;
+    elRebirthCost.textContent = fmt(S.rebirthCost);
+
+    buyTapBtn.style.opacity = canAfford(S.tapCost) ? "1" : ".6";
+    buyAutoBtn.style.opacity = canAfford(S.autoCost) ? "1" : ".6";
+    rebirthBtn.style.opacity = canAfford(S.rebirthCost) ? "1" : ".6";
+  }
+
+  function floatText(x, y, text) {
+    const t = document.createElement("div");
+    t.className = "floatText";
+    t.textContent = text;
+    t.style.left = `${x}px`;
+    t.style.top = `${y}px`;
+    t.style.fontSize = `${Math.max(14, Math.min(28, 14 + Math.log10(coinsPerTap() + 1) * 6))}px`;
+    tapZone.appendChild(t);
+    setTimeout(() => t.remove(), 900);
+  }
+
+  // ---------- Game actions ----------
+  function doTap(clientX, clientY) {
+    const gain = coinsPerTap();
+    S.coins += gain;
+
+    // floating text relative to tapZone
+    const rect = tapZone.getBoundingClientRect();
+    const x = Math.max(10, Math.min(rect.width - 40, (clientX ?? rect.left + rect.width/2) - rect.left));
+    const y = Math.max(10, Math.min(rect.height - 40, (clientY ?? rect.top + rect.height/2) - rect.top));
+    floatText(x, y, `+${fmt(gain)}`);
+
+    refresh();
+    softSaveSoon();
+  }
+
+  function buyTapPower() {
+    if (!canAfford(S.tapCost)) return;
+    spend(S.tapCost);
+    S.tapPower += 1;
+    S.tapCost = Math.ceil(S.tapCost * 1.65 + 5);
+    refresh();
+    softSaveSoon();
+  }
+
+  function buyAutoTap() {
+    if (!canAfford(S.autoCost)) return;
+    spend(S.autoCost);
+    S.autoRate += 1;
+    S.autoCost = Math.ceil(S.autoCost * 1.75 + 12);
+    refresh();
+    softSaveSoon();
+  }
+
+  function doRebirth() {
+    if (!canAfford(S.rebirthCost)) return;
+
+    // spend requirement (optional: you can choose to keep coins, but Roblox-style usually resets)
+    spend(S.rebirthCost);
+
+    S.rebirths += 1;
+
+    // reset progression
+    S.coins = 0;
+    S.tapPower = 1;
+    S.tapCost = 25;
+    S.autoRate = 0;
+    S.autoCost = 200;
+
+    // increase next rebirth requirement
+    S.rebirthCost = Math.ceil(S.rebirthCost * 2.25 + 2500);
+
+    refresh();
+    saveNow(true);
+  }
+
+  function hardReset() {
+    // Hard reset also resets rebirths, so prototype remains simple
+    S = defaults();
+    refresh();
+    saveNow(true);
+  }
+
+  // ---------- Auto income loop ----------
+  setInterval(() => {
+    const gain = coinsPerSec();
+    if (gain > 0) {
+      S.coins += gain;
+      refresh();
+      softSaveSoon();
+    }
+  }, 1000);
+
+  // ---------- Saving ----------
+  let saveTimer = null;
+
+  function setSavedIndicator(saved) {
+    savePill.textContent = saved ? "Saved ✓" : "Saving…";
+    savePill.style.background = saved ? "rgba(124,92,255,.18)" : "rgba(255,209,102,.16)";
+    savePill.style.borderColor = saved ? "rgba(124,92,255,.35)" : "rgba(255,209,102,.35)";
+  }
+
+  function softSaveSoon() {
+    setSavedIndicator(false);
+    if (saveTimer) return;
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      saveNow(false);
+    }, 600);
+  }
+
+  function saveNow(forceIndicator) {
+    try {
+      S.lastSavedAt = Date.now();
+      localStorage.setItem(LS_KEY, JSON.stringify(S));
+      if (forceIndicator) setSavedIndicator(true);
+      else setTimeout(() => setSavedIndicator(true), 120);
+    } catch (e) {
+      // ignore
+      setSavedIndicator(true);
+    }
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      // basic shape validation
+      if (!parsed || typeof parsed !== "object") return null;
+      return { ...defaults(), ...parsed };
+    } catch {
+      return null;
+    }
+  }
+
+  // ---------- Events ----------
+  tapZone.addEventListener("pointerdown", (e) => {
+    // prevent right click or multi-touch weirdness
+    if (e.button !== undefined && e.button !== 0) return;
+    doTap(e.clientX, e.clientY);
+  });
+
+  tapBtn.addEventListener("click", (e) => {
+    const rect = tapZone.getBoundingClientRect();
+    doTap(rect.left + rect.width/2, rect.top + rect.height/2);
+  });
+
+  buyTapBtn.addEventListener("click", buyTapPower);
+  buyAutoBtn.addEventListener("click", buyAutoTap);
+  rebirthBtn.addEventListener("click", doRebirth);
+  resetBtn.addEventListener("click", hardReset);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+      e.preventDefault();
+      const rect = tapZone.getBoundingClientRect();
+      doTap(rect.left + rect.width/2, rect.top + rect.height/2);
+    }
+  });
+
+  // initial paint
+  refresh();
+  saveNow(true);
+})();
+</script>
+</body>
+</html>
